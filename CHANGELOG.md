@@ -9,6 +9,18 @@ The `version` field in `.claude-plugin/plugin.json` must always match the
 latest release in this file (CI enforces it) — Claude Code plugin users only
 receive updates when that field is bumped.
 
+## [1.9.1] - 2026-11-30
+
+### Fixed
+
+- **`validate-spec.sh` on Windows (Git Bash)** — the 1.9.0 validator reported
+  false errors on CRLF files ("FT-018 is not FT-NNN", "library is not a valid
+  interface"). In Git Bash (bash 5.3), the expansion that removed the carriage
+  return from the whole array filled by `mapfile` left it in place; it is now
+  removed line by line. Found by updating an Android project on Windows
+- **CI runs the spec validator tests on Windows with Git Bash**, so a
+  difference like this one fails the pull request instead of a user's machine
+
 ## [1.9.0] - 2026-11-30
 
 ### Added

@@ -127,7 +127,12 @@ FILE_LINES=()
 
 load_lines() {
   mapfile -t FILE_LINES < "$1"
-  FILE_LINES=("${FILE_LINES[@]%$'\r'}")
+  # One element at a time: in Git Bash (bash 5.3), "${FILE_LINES[@]%$'\r'}"
+  # does not remove the carriage return from an array filled by mapfile.
+  local i
+  for i in "${!FILE_LINES[@]}"; do
+    FILE_LINES[i]=${FILE_LINES[i]%$'\r'}
+  done
 }
 
 # has_line <regex>: true when any line of the current file matches.
