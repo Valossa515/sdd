@@ -109,6 +109,24 @@ assert_contains "contract: excluded without reason"     "$OUTPUT" "'Foo' has no 
 assert_contains "good fixture still accepted"           "$OUTPUT" "good.spec.toon"
 
 echo ""
+echo "3) Windows line endings (CRLF) give the same result as LF"
+echo "───────────────────────────────────────"
+CRLF_DIR=$(mktemp -d)
+cp "$ROOT"/tests/invalid-specs/*.toon "$CRLF_DIR"/
+for f in "$CRLF_DIR"/*.toon; do sed 's/$/\r/' "$f" > "$f.tmp" && mv "$f.tmp" "$f"; done
+set +e
+CRLF_OUTPUT=$(bash "$VALIDATOR" "$CRLF_DIR" 2>&1)
+set -e
+CHECKS=$((CHECKS + 1))
+if [ "${CRLF_OUTPUT//"$CRLF_DIR"/X}" = "${OUTPUT//"$ROOT/tests/invalid-specs"/X}" ]; then
+  echo -e "  ${GREEN}✔${RESET} CRLF fixtures report the same defects as LF"
+else
+  echo -e "  ${RED}✘${RESET} CRLF fixtures report different defects than LF"
+  FAILURES=$((FAILURES + 1))
+fi
+rm -rf "$CRLF_DIR"
+
+echo ""
 echo "───────────────────────────────────────"
 echo "Checks: $CHECKS, failures: $FAILURES"
 if [ "$FAILURES" -gt 0 ]; then
