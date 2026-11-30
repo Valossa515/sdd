@@ -18,6 +18,25 @@ jobs:
       - name: ShellCheck
         run: shellcheck scripts/*.sh tests/*.sh
 
+  spec-validator-windows:
+    name: Spec validator (Windows, Git Bash)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Git Bash on Windows behaves differently from bash on Linux in ways the
+      # Linux job cannot see (CRLF files, array expansions), and it is where
+      # many projects run the validator locally.
+      - name: Spec validator regression tests
+        shell: bash
+        run: bash tests/validate-spec-test.sh
+
+      - name: Validate example TOON specs
+        shell: bash
+        run: bash scripts/validate-spec.sh specs/examples
+
   validate-and-install:
     name: Validate Skills & Install
     runs-on: ubuntu-latest
