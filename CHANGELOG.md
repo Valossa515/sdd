@@ -9,6 +9,44 @@ The `version` field in `.claude-plugin/plugin.json` must always match the
 latest release in this file (CI enforces it) — Claude Code plugin users only
 receive updates when that field is bumped.
 
+## [1.9.0] - 2026-11-30
+
+### Added
+
+- **Mutation check in the tester role** — strengthen the contract's test
+  strategy when a requested mutation would survive it, delete old results and
+  require fresh ones for every run, start with a control run, count only
+  assertion failures, restore the file in `finally`, commit no mutation
+- **Android skill** — `Settings.Secure` keys readable only with `@Readable`
+  from API 31 (Robolectric does not enforce it); `ServiceInfo.enabled` is the
+  manifest value; retention by autoincrement `id` in one transaction with
+  `keep >= 1`; Hilt providers that assemble classes taking several values of
+  the same type, `@JvmSuppressWildcards` for `List<T>`, dispatcher qualifiers
+  and the `@Provides` exemption from `LongParameterList`; caching Robolectric
+  images in CI and GitHub's per-branch cache scope
+- **Android testing** — completeness test for a provided list of
+  implementations; performance criteria on the JVM with a large margin and
+  the cold time recorded
+- **Planner** — about 25% margin on test lines, shown as its own line
+
+### Changed
+
+- **`validate-spec.sh` runs about 10x faster** — checks run as bash builtins
+  over the file loaded once, instead of starting `grep`, `sed` and `cut` per
+  table row. On a folder of 44 specs it went from about 9,700 to about 500
+  processes; on Windows (Git Bash), where each process is expensive, a run
+  that took minutes now takes seconds. Same rules, same messages
+
+### Fixed
+
+- **`validate-spec.sh` and Windows line endings** — files with CRLF are read
+  the same as LF. Before, table rows and values could keep a trailing `\r`,
+  which, depending on the tools in the shell, missed defects or reported false
+  ones. A regression test runs the invalid fixtures with CRLF
+
+All found while building the detection core of an Android app with the
+`android` stack.
+
 ## [1.8.0] - 2026-11-18
 
 ### Added
